@@ -296,6 +296,14 @@ body:not(.touch) .ibtn{display:none}
  #bJump{right:98px;width:60px;height:60px;bottom:calc(24px + env(safe-area-inset-bottom))}#bDown{right:164px;width:54px;height:54px;bottom:calc(24px + env(safe-area-inset-bottom))}#bRun{right:101px;width:54px;height:54px;bottom:calc(92px + env(safe-area-inset-bottom))}
  #toasts{bottom:calc(178px + env(safe-area-inset-bottom))}}
 /* v4.2: main bersama */
+#cf{position:absolute;left:calc(max(12px,env(safe-area-inset-left)) + 212px);top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:max-content;max-width:min(330px,37vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;font-size:15px;line-height:1.3}#cf.off{visibility:hidden}#cf div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;background:rgba(34,21,14,.96);border-radius:11px;border:5px solid transparent;border-width:5px 11px;width:max-content;max-width:100%;box-sizing:border-box}
+#cf i,#chL i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}#cf b,#chL b{font-weight:600;color:#ffd9b0;margin-right:7px}#cf span,#chL span{overflow-wrap:anywhere}
+.cin,#chL{display:none}.chat .cin{display:flex;gap:8px;margin-bottom:8px}.cin input{flex:1 1 0;min-width:0;box-sizing:border-box;font:500 17px Fredoka,system-ui,sans-serif;border:2px solid #6b4a33;border-radius:12px;background:#1a100a;color:#fff6e6;padding:8px 12px;-webkit-user-select:text;user-select:text}.cin input::placeholder{color:#a98d78}.cin button{flex:none;background:var(--acc);color:#2a1206;font-weight:700}
+.chat #chL{display:block;height:112px;overflow:auto;background:#1a100a;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:15px;color:#cdb39d;touch-action:pan-y;box-sizing:border-box}#chL span{color:#fff6e6}#chL div+div{margin-top:4px}
+.cno{margin-top:12px}.chat .cno{display:none}#ovEmo.chat{align-items:flex-start;padding-top:max(8px,env(safe-area-inset-top))}#bEmo.on{background:#a8431f!important}
+@media(max-height:500px){.chat .ph{padding:5px 12px;min-height:0}.chat .ph .x{min-height:36px}.chat .pb{padding:8px 12px}.chat #chL{height:92px}#cf{font-size:13px;top:calc(max(8px,env(safe-area-inset-top)) + 46px)}#cf div{border-width:3px 10px}}@media(max-height:240px){.chat .ph{display:none}}
+.chat .ph{flex:none}
+@media(orientation:portrait) and (max-width:700px){#cf{left:10px;top:calc(50% + 64px);max-width:min(330px,78vw)}}
 @media(max-width:800px){.net #bFull{display:none}}@media(max-width:700px) and (orientation:portrait){.net #topR{gap:4px}.net #topR button{padding:6px 8px}}
 #bNet.on{background:#1f6f63!important}
 #nf{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 172px);display:flex;flex-direction:column;gap:3px;pointer-events:none;font-size:13px;max-width:min(300px,60vw)}#nf.hide{display:none}
@@ -328,6 +336,7 @@ body:not(.touch) .ibtn{display:none}
   <div id="topR"><button id="bEmo" class="hide" aria-label="Emote dan ayat">💬</button><button id="bNet" class="hide" aria-label="Main bersama">👥</button><button id="bKol" class="hide" aria-label="Koleksi">📚 0</button><button id="bBag" class="hide" aria-label="Beg">🎒 0</button><button id="bDev" aria-label="Player Test Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button id="bMusic" aria-label="Muzik">♪ Muzik</button><button id="bFull">Skrin penuh</button><button id="bMenu">Menu</button></div>
   <div id="mission"></div>
   <div id="nf" class="hide"></div>
+  <div id="cf" aria-live="polite"></div>
   <div id="cross"></div>
   <div id="hint"></div>
   <div id="toasts"></div>
@@ -448,7 +457,7 @@ body:not(.touch) .ibtn{display:none}
 
   <div id="ovEmo" class="ov hide">
     <div class="panel" style="width:min(560px,100%)">
-      <div class="ph"><h2>Emote dan ayat</h2><button class="x" data-close>Tutup</button></div>
+      <div class="ph"><h2 id="emoH">Emote dan ayat</h2><button class="x" data-close>Tutup</button></div>
       <div class="pb" id="emoB"></div>
     </div>
   </div>
@@ -8824,7 +8833,7 @@ const HIT=(()=>{
     tp:()=>tps,dbg:()=>({x:o.x,y:o.y,z:o.z,v,idle,spot,trail:trail.length,go,kz}),place};
 })();
 
-// ---------- v4.2: "Main bersama" (2-4 players in one room). Each player keeps their own shop, money and level; the room shares where people are, trains, lifts and weather. Names, emotes and phrases are only sent as numbers, so nothing typed by a stranger can appear.
+// ---------- v4.2: "Main bersama" (2-4 players in one room). Each player keeps their own shop, money and level; the room shares where people are, trains, lifts and weather. Names, emotes and phrases are only sent as numbers, so nothing typed by a stranger can appear in a public room; private rooms (with a code) also have typed chat.
 const FBCFG={app:{apiKey:'AIzaSyAlPm6BvaMJjgrmd53bJUbUrdWdKx08qqY',authDomain:'cafe-study-8f5ee.firebaseapp.com',databaseURL:'https://cafe-study-8f5ee-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'cafe-study-8f5ee',appId:'1:197137186531:web:20ff09efa2fe4cad9f8fd6'}};
 const NET=(()=>{
   const SITE='https://hooleongkek-sudo.github.io/cafe-study-stickman/',NK='cafeStudy.net',ABC='BCDFGHJKMNPQRSTVWXYZ23456789';
@@ -8871,14 +8880,28 @@ const NET=(()=>{
   function mkFriend(k,n){const C=COL[k],g=makeStick({body:C[0],acc:C[1],ac:C[2]}),f={k,n,name:nameOf(n),g,ph:0,spd:0,bubT:0,d:{n:''},buf:[],e:null,l:null,cab:-1,live:false,em:-1,emT:0,yaw:0};
     g.userData.P.sp.visible=false;f.sh=g.children.find(o=>o.material===shM);f.tag=spr(tagTex(f.name,C[0]),1.7,.319);f.bt=ctex(640,190,()=>{});f.bub=spr(f.bt,2.1,.624);f.bub.visible=false;g.add(f.tag,f.bub);g.visible=false;g.traverse(o=>{o.isSky=true;o.userData.merged=true;});scene.add(g);return f;}
   function dropFriend(f,quiet){scene.remove(f.g);f.tag.material.map.dispose();f.tag.material.dispose();f.bt.dispose();f.bub.material.dispose();fr.delete(f.k);for(const t of [f.bt,f.tag.material.map]){const i=texs.indexOf?texs.indexOf(t):-1;if(i>=0)texs.splice(i,1);}if(!quiet)toast(f.name+' keluar bilik.');ui();}
-  function say(f,kind,i){const e=kind==='e';if(!(e?EM:PH)[i]||mute.has(f.u))return;redraw(f.bt,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';if(e){g.font='132px sans-serif';g.fillStyle='#fff';g.fillText(EM[i],w/2,h/2+8);return;}
-      let s=62;g.font=F(s,600);while(g.measureText(PH[i]).width>w-70)g.font=F(s-=3,600);const W=g.measureText(PH[i]).width+56,x=(w-W)/2;g.fillStyle='rgba(255,250,240,.97)';rr(g,x,8,W,h-52,30);g.fill();g.beginPath();g.moveTo(w/2-18,h-46);g.lineTo(w/2,h-10);g.lineTo(w/2+18,h-46);g.fill();g.fillStyle='#2a1a11';g.fillText(PH[i],w/2,(h-44)/2+7);});
-    f.bubE=e;f.bubT=e?3:4.5;f.bub.visible=true;if(e){f.em=i;f.emT=i===7?6:3;}if(!f.g.visible||Math.hypot(f.g.position.x-P.x,f.g.position.z-P.z)>14)toast(f.name+': '+(e?EM[i]:PH[i]));sfx.put();}
+  function say(f,kind,i){const e=kind==='e',TX=kind==='m'?i:e?EM[i]:PH[i];if(!TX||mute.has(f.u))return;redraw(f.bt,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';if(e){g.font='132px sans-serif';g.fillStyle='#fff';g.fillText(EM[i],w/2,h/2+8);return;}
+      let s=66,L;do{g.font=F(s-=4,600);L=wrap(g,TX,w-66);}while(s>26&&(L.length>3||L.length*s*1.14>h-60));f.bubS=[1,1.3,1.6][Math.min(3,L.length)-1];const W=Math.max(...L.map(q=>g.measureText(q).width))+56,x=(w-W)/2;g.fillStyle='rgba(255,250,240,.97)';rr(g,x,8,W,h-52,30);g.fill();g.beginPath();g.moveTo(w/2-18,h-46);g.lineTo(w/2,h-10);g.lineTo(w/2+18,h-46);g.fill();g.fillStyle='#2a1a11';L.forEach((q,n)=>g.fillText(q,w/2,(h-44)/2+7+(n-(L.length-1)/2)*s*1.14));});
+    f.bubE=e;f.bubT=e?3:kind==='m'?Math.min(10,4.5+TX.length*.07):4.5;f.bub.visible=true;if(e){f.em=i;f.emT=i===7?6:3;}if(kind!=='m'&&(!f.g.visible||Math.hypot(f.g.position.x-P.x,f.g.position.z-P.z)>14))toast(f.name+': '+TX);sfx.put();}
+  // ---- typed chat (private rooms only). Every line is cleaned both when sent and when received, and is only ever shown as plain text
+  const BW=new RegExp('(?<![a-z])(?:'+atob('cHVraW1ha3xwdWtpfGtpbWFrfGxhbmNhdXxsYW5qaWFvfGp1YnVyfGJ1dG9ofGtvbmVrfGtvdGV8cGFudGF0fGJ1cml0fHN1bmRhbHxqYWxhbmd8cGVsYWN1cnxiYWJpfGZ1Y2t8ZmNrfHNoaXR8Yml0Y2h8Y3VudHxkaWNrfHB1c3N5fHBvcm58bmlnZ2VyfG5pZ2dhfGZhZ2dvdHxhc3Nob2xlfGJhc3RhcmR8d2hvcmV8c2x1dA==')+')(?:s|ed|er|ing)?(?![a-z])','gi'),clean=t=>String(t).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/(\p{M}{2})\p{M}+/gu,'$1').replace(/\s+/g,' ').trim().slice(0,80).replace(/[\ud800-\udbff]$/,'')
+      .replace(/\S+@\S+\.\S+/g,'[email]').replace(/\bhttps?:\/\/\S*|\bwww\.\S+|\b[\w-]+\.(?:com|net|org|my|io|me|gg|co|xyz|app|link|ly)\b\S*/gi,'[link]').replace(/(?:\+?60|\b0)[\s-]?1\d[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g,'[nombor]').replace(BW,w=>w[0]+'•'.repeat(w.length-1));
+  let log=[],unread=0,chT=0;const chatOn=()=>on()&&!isPub;
+  function line(name,c,t,mineL){const d=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b'),s=document.createElement('span');i.style.background=c;b.textContent=name;s.textContent=t;d.append(i,b,s);return d;}
+  // a friend standing in front of you already shows the line in the bubble over their head, so the line at the top of the screen is only for friends you cannot see
+  const inView=f=>{if(!f.g.visible)return false;const dx=f.g.position.x-P.x,dz=f.g.position.z-P.z,D=Math.hypot(dx,dz);return D<9&&Math.abs(f.g.position.y-py)<1.5&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>D*.82;};
+  function addLine(name,c,t,seen){log.unshift([name,c,t]);if(log.length>30)log.pop();logUI();if(seen)return;const F0=$('cf'),d=line(name,c,t);F0.appendChild(d);while(F0.children.length>2)F0.firstChild.remove();setTimeout(()=>d.remove(),6000+t.length*70);}
+  function logUI(){const el=$('chL');el.textContent='';if(!log.length)el.textContent='Belum ada mesej. Jangan kongsi nombor telefon, alamat atau password.';else log.forEach(l=>el.appendChild(line(...l)));}
+  function heard(f,m){if(!chatOn()||mute.has(f.u))return;const i=m.indexOf('|'),t=clean(m.slice(i+1));if(i<0||!t)return;say(f,'m',t);const seen=inView(f);addLine(f.name,COL[f.k][0],t,seen);if(!seen&&$('ovEmo').classList.contains('hide')){unread++;emoB();}}
+  async function chat(t){t=clean(t);if(!t||!chatOn())return false;const n=performance.now();if(n<chT){toast('Tunggu sekejap.');return false;}chT=n+900;const ok=await T.say(`${++seq}|${t}`);if(ok)addLine('Kau',COL[slot][0],t);else toast('Mesej tak dapat dihantar. Cuba lagi.','bad');return ok;}
+  const emoB=()=>{$('bEmo').textContent='💬'+(unread?' '+unread:'');$('bEmo').classList.toggle('on',unread>0);};
+  const wrap=(g,t,W)=>{const L=[];let c='';for(let w of t.split(' ')){while(g.measureText(w).width>W){let k=[...w],n=k.length;while(n>1&&g.measureText(k.slice(0,n).join('')).width>W)n--;if(c){L.push(c);c='';}L.push(k.slice(0,n).join(''));w=k.slice(n).join('');}const q=c?c+' '+w:w;if(g.measureText(q).width>W){L.push(c);c=w;}else c=q;}if(c)L.push(c);return L;};
   const parse=s=>{const a=String(s).split('|');if(a.length<6)return null;return {T:parseInt(a[0],36)||0,x:clampN(+a[1],-2500,900),z:clampN(+a[2],-1500,900),y:clampN(+a[3],-5,140),r:clampN(+a[4],-50,50),s:+a[5]||0,v:a[6]||''};};
   function friend(k,v){if(!(k>=0&&k<4))return;let f=fr.get(k);if(!v||!v.p){if(f)dropFriend(f);return;}if(f&&f.u!==v.u){dropFriend(f,true);f=null;}if(!T||v.t<T.now()-90000&&!f)return;
-    if(!f){f=mkFriend(k,v.n);f.u=v.u;f.e=v.e;f.l=v.l;fr.set(k,f);stT=0;toast(f.name+' masuk bilik!','ok');ui();}
+    if(!f){f=mkFriend(k,v.n);f.u=v.u;f.e=v.e;f.l=v.l;f.m=v.m;fr.set(k,f);stT=0;toast(f.name+' masuk bilik!','ok');ui();}
     f.t=v.t;const q=parse(v.p);if(q){const b=f.buf,a=b[b.length-1];if(!a||q.T!==a.T){const L=Date.now()%1e10-q.T;if(a&&q.T<a.T){b.length=0;f.lag=null;}f.lag=f.lag==null?L:Math.min(L,f.lag+6);if(!b.length);else if(a){const far=Math.hypot(q.x-a.x,q.z-a.z)+Math.abs(q.y-a.y)>16;if(far||q.v[0]==='M'!==(a.v[0]==='M'))b.length=0;else if(q.T-a.T>1300)b.push({...a,T:q.T-220});}b.push(q);if(b.length>24)b.shift();}}
     if(v.e&&v.e!==f.e){f.e=v.e;const[,kd,i]=v.e.split('.');say(f,kd,+i);}
+    if(v.m&&v.m!==f.m){f.m=v.m;heard(f,String(v.m));}
     if(v.l&&v.l!==f.l){f.l=v.l;const[,c,n]=v.l.split('.').map(Number);if(raw&&c<3&&c===myCab()&&n>=0&&n<13){raw[c].call([MALL,TOW,MEGA][c],n);}}
     if(v.w)wxIn(v.w);}
   const _d=new THREE.Vector3();
@@ -8903,7 +8926,7 @@ const NET=(()=>{
         else if(f.em===7){const s=Math.sin(t*8);p.aL.rotation.z=-1.7-s*.7;p.aR.rotation.z=1.7-s*.7;p.lL.rotation.x=Math.max(0,s)*-.6;p.kL.rotation.x=Math.max(0,s)*.9;p.lR.rotation.x=Math.max(0,-s)*-.6;p.kR.rotation.x=Math.max(0,-s)*.9;g.rotation.y+=Math.sin(t*3)*.9*dt*6;}
         else if(f.em===1||f.em===6)p.aL.rotation.x=p.aR.rotation.x=-1.5;}if(f.emT<=0){p.aL.rotation.set(0,0,-.22);p.aR.rotation.set(0,0,.22);}}
     const s=clamp(D/7,1,5),top=S0===4?1.66:f.k===3?1.8:1.72;f.tag.visible=D<60;f.tag.position.y=top;f.tag.scale.set(f.tag.userData.w*s,f.tag.userData.h*s,1);
-    if(f.bubT>0){f.bubT-=dt;if(f.bubT<=0)f.bub.visible=false;}if(f.bub.visible){const s2=clamp(D/5,.85,6);f.bub.position.y=top+.3*s;f.bub.scale.set(f.bub.userData.w*s2,f.bub.userData.h*s2,1);}}
+    if(f.bubT>0){f.bubT-=dt;if(f.bubT<=0)f.bub.visible=false;}if(f.bub.visible){const s2=clamp(D/5,.85,6)*(f.bubE?1:f.bubS||1);f.bub.position.y=top+.3*s;f.bub.scale.set(f.bub.userData.w*s2,f.bub.userData.h*s2,1);}}
 
   // ---- my own state
   function mine(dt){const sit=!!MEGA.sit,c=myCab(),R=MRT.ride;let s=0,v='';const d=Math.hypot(P.x-lx,P.z-lz)/Math.max(dt,.001);lv+=((d>30?0:d)-lv)*Math.min(1,dt*8);lx=P.x;lz=P.z;
@@ -8952,32 +8975,33 @@ const NET=(()=>{
   const unwatch=()=>{if(T&&!on())T.unlist();rooms=null;};
   async function quick(){if(busy||on())return;const t0=Date.now();while(rooms===null&&Date.now()-t0<9000){busy=true;ui();await new Promise(r=>setTimeout(r,150));}busy=false;for(const r of (rooms||[]).filter(r=>r.k<4).slice(0,4)){await join(r.c,false,false,true);if(on())break;}if(!on())await join('',true,true);if(on())hide('ovNet');}
   function listUI(){const el=$('netL');if(!el)return;el.innerHTML=rooms===null?'<div class="lbl">Mencari bilik…</div>':!rooms?'<div class="lbl">Senarai bilik tak dapat dibuka. Semak internet.</div>':!rooms.length?'<div class="lbl">Belum ada bilik awam. Tekan Main cepat untuk buka satu.</div>':rooms.slice(0,20).map(r=>/^[BCDFGHJKMNPQRSTVWXYZ2-9]{5}$/.test(r.c)?`<div class="row"><div class="info"><b>Bilik ${nameOf(r.n)}</b><small>${r.k}/4 orang</small></div><button data-n="in" data-c="${r.c}" ${r.k>3||busy?'disabled':''}>${r.k>3?'Penuh':'Masuk'}</button></div>`:'').join('');}
-  async function leave(q){if(!code)return;code=null;slot=-1;for(const f of [...fr.values()])dropFriend(f,true);follow();hudF();ui();if(T)await T.leave();if(!$('ovNet').classList.contains('hide'))watch();if(!q)toast('Dah keluar bilik. Kau main seorang semula.');}
+  async function leave(q){if(!code)return;code=null;slot=-1;log=[];unread=0;$('cf').textContent='';logUI();for(const f of [...fr.values()])dropFriend(f,true);follow();hudF();ui();if(T)await T.leave();if(!$('ovNet').classList.contains('hide'))watch();if(!q)toast('Dah keluar bilik. Kau main seorang semula.');}
   async function share(){const u=SITE+'?bilik='+code,t='Jom main Cafe Study Stickman sama-sama! Kod bilik: '+code;try{if(navigator.share){await navigator.share({title:'Cafe Study Stickman',text:t,url:u});return;}}catch(e){if(e&&e.name==='AbortError')return;}
     try{await navigator.clipboard.writeText(t+'\n'+u);toast('Link bilik dah disalin. Tampal dalam chat kawan.','ok');}catch(_){toast('Beritahu kawan kod ni: '+code);}}
   function emo(kind,i){if(!on())return;if(emoT>0){toast('Tunggu sekejap.');return;}emoT=1.2;put({e:`${++seq}.${kind}.${i}`});hide('ovEmo');toast('Kau: '+(kind==='e'?EM[i]:PH[i]));}
   // ---- screens
-  function ui(){const b=$('bNet'),ok=can();b.classList.toggle('hide',!ok);$('bNet2').classList.toggle('hide',!ok);$('bEmo').classList.toggle('hide',!on());b.innerHTML='👥'+(on()?' '+(fr.size+1):'');b.classList.toggle('on',on());document.body.classList.toggle('net',on());const el=$('netB');if(!ok)return;
+  function ui(){const b=$('bNet'),ok=can();b.classList.toggle('hide',!ok);$('bNet2').classList.toggle('hide',!ok);$('bEmo').classList.toggle('hide',!on());emoB();$('ovEmo').classList.toggle('chat',chatOn());$('emoH').textContent=chatOn()?'Chat, emote dan ayat':'Emote dan ayat';b.innerHTML='👥'+(on()?' '+(fr.size+1):'');b.classList.toggle('on',on());document.body.classList.toggle('net',on());const el=$('netB');if(!ok)return;
     if(!on()){const old=$('netC')?$('netC').value:'',D=busy?'disabled':'';el.innerHTML=`<div class="row"><div class="info"><b>${nameOf(me.n)}</b><small>Nama samaran kau dalam bilik</small></div><button data-n="nm">Tukar nama</button></div>
       <div class="btns"><button class="big" data-n="qk" ${D}>${busy?'Menyambung…':'Main cepat'}</button></div><div class="nerr" role="status">${ask}</div>
       <h3 class="nh">Bilik awam</h3><div id="netL"></div>
       <h3 class="nh">Buka bilik sendiri</h3><div class="nb2"><button data-n="mp" ${D}>Bilik awam</button><button data-n="mk" ${D}>Bilik peribadi</button></div>
       <div class="nj"><label for="netC">Ada kod daripada kawan?</label><div><input id="netC" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" value="${old.replace(/[^A-Za-z0-9]/g,'')}"><button data-n="jn" ${D}>Masuk bilik</button></div></div>
-      <div class="lbl" style="margin-top:12px">2 hingga 4 orang satu bilik. Sesiapa saja boleh masuk bilik awam. Bilik peribadi perlu kod. Kedai, duit dan level kau tetap milik kau, dan tiada ruang menaip mesej.</div>`;listUI();}
+      <div class="lbl" style="margin-top:12px">2 hingga 4 orang satu bilik. Sesiapa saja boleh masuk bilik awam. Bilik peribadi perlu kod, dan ada chat bebas. Kedai, duit dan level kau tetap milik kau.</div>`;listUI();}
     else el.innerHTML=`<div class="ncode"><small>${isPub?'Bilik awam':'Bilik peribadi'}</small><b>${code}</b><button class="big" data-n="sh">Kongsi</button></div>
       <div class="row"><div class="info"><b><i class="nd" style="background:${COL[slot][0]}"></i>${nameOf(me.n)}</b><small>Kau</small></div></div>${[...fr.values()].sort((a,b)=>a.k-b.k).map(f=>`<div class="row"><div class="info"><b><i class="nd" style="background:${COL[f.k][0]}"></i>${f.name}</b><small>${f.D==null?'Baru masuk':f.D>999?(f.D/1000).toFixed(1)+' km dari kau':Math.round(f.D)+' m dari kau'}</small></div><button data-n="mu" data-k="${f.k}">${mute.has(f.u)?'Tunjuk':'Sorok'}</button><button data-n="go" data-k="${f.k}">Pergi ke dia</button></div>`).join('')||`<div class="lbl">${isPub?'Tunggu orang lain masuk, atau tekan Kongsi untuk ajak kawan.':'Belum ada kawan. Tekan Kongsi dan hantar link kepada mereka.'}</div>`}
       <div class="btns"><button data-n="lv" style="background:#6b2b22">Keluar bilik</button></div>`;}
   $('netB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ensureAudio();const a=b.dataset.n;if(a==='nm'){me.n=newName();saveMe();ui();}else if(a==='mk')join('',true);else if(a==='mp')join('',true,true);else if(a==='qk')quick();else if(a==='in')join(b.dataset.c,false);else if(a==='mu'){const f=fr.get(+b.dataset.k);if(f){mute.has(f.u)?mute.delete(f.u):mute.add(f.u);f.bub.visible=false;ui();}}else if(a==='jn')join($('netC').value,false);else if(a==='sh')share();else if(a==='lv')leave();else if(a==='go')go(+b.dataset.k);});
-  $('emoB').innerHTML='<div class="emg">'+EM.map((e,i)=>`<button data-e="e" data-i="${i}" aria-label="${EL[i]}">${e}</button>`).join('')+'</div><div class="phg">'+PH.map((t,i)=>`<button data-e="p" data-i="${i}">${t}</button>`).join('')+'</div>';
-  $('emoB').addEventListener('click',e=>{const b=e.target.closest('button');if(b)emo(b.dataset.e,+b.dataset.i);});
-  const open=()=>{ensureAudio();ask='';ui();show('ovNet');watch();};new MutationObserver(()=>{if($('ovNet').classList.contains('hide'))unwatch();else watch();}).observe($('ovNet'),{attributes:true,attributeFilter:['class']});$('bNet').addEventListener('click',open);$('bEmo').addEventListener('click',()=>{ensureAudio();show('ovEmo');});
+  $('emoB').innerHTML='<div class="cin"><input id="chI" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Tulis mesej" aria-label="Tulis mesej"><button id="chS">Hantar</button></div><div id="chL" role="log"></div><div class="emg">'+EM.map((e,i)=>`<button data-e="e" data-i="${i}" aria-label="${EL[i]}">${e}</button>`).join('')+'</div><div class="phg">'+PH.map((t,i)=>`<button data-e="p" data-i="${i}">${t}</button>`).join('')+'</div><div class="lbl cno">Nak menaip? Chat bebas cuma ada dalam bilik peribadi.</div>';logUI();
+  {const I=$('chI'),go=async()=>{const t=I.value;if(!t.trim())return;I.value='';if(!await chat(t)&&!I.value)I.value=t;};I.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go();}else if(e.key==='Escape')hide('ovEmo');});I.addEventListener('keyup',e=>e.stopPropagation());$('chS').addEventListener('pointerdown',e=>e.preventDefault());$('chS').addEventListener('click',go);}
+  $('emoB').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(b)emo(b.dataset.e,+b.dataset.i);});
+  const open=()=>{ensureAudio();ask='';ui();show('ovNet');watch();};new MutationObserver(()=>$('cf').classList.toggle('off',!$('ovEmo').classList.contains('hide'))).observe($('ovEmo'),{attributes:true,attributeFilter:['class']});new MutationObserver(()=>{if($('ovNet').classList.contains('hide'))unwatch();else watch();}).observe($('ovNet'),{attributes:true,attributeFilter:['class']});$('bNet').addEventListener('click',open);$('bEmo').addEventListener('click',()=>{ensureAudio();unread=0;emoB();show('ovEmo');if(chatOn()&&!isTouch)$('chI').focus();});
   const link=(new URLSearchParams(location.search).get('bilik')||'').toUpperCase();let used=false;
   const enter=()=>{if(used||!can())return;if(link){used=true;try{history.replaceState(null,'',location.pathname);}catch(_){}setTimeout(()=>{show('ovNet');ui();if($('netC'))$('netC').value=link;join(link,false);},400);}};
   $('bStart').addEventListener('click',enter);$('bNet2').addEventListener('click',()=>{const l=link&&!used;$('bStart').click();if(!l)setTimeout(open,350);});
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(on()&&T){if(hidden){sentP='';stT=0;put({p:b36(T.now()%1e10)+'|'+mine(.016)});}else{sentP='';T.send({},true);}}});
   addEventListener('pagehide',e=>{if(!e.persisted&&code&&T)T.leave();});
   setTimeout(ui,0);
-  return {on,can,crowd,tick,clock,wx,host,join,leave,go,emo,myCab,cabs,fr,nameOf,ui,T:()=>T,code:()=>code,slot:()=>slot,conn:()=>conn};
+  return {on,can,crowd,chat,clean,tick,clock,wx,host,join,leave,go,emo,myCab,cabs,fr,nameOf,ui,T:()=>T,code:()=>code,slot:()=>slot,conn:()=>conn};
 })();
 
 // ---------- loop
