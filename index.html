@@ -9633,7 +9633,7 @@ const AR={LV:[1,.9,.8,.7],l:0,n:0,t:0,bad:0,good:0,need:12,lock:0,from:0,chk:0,u
   // looked at twice a second. A step down that does not help (the phone is busy with something else) is taken back
   tick(dt){if(SET.adr==='0'||SET.fps==='30'){if(AR.l)AR.set(0);return;}if(dt>.2){AR.n=AR.t=0;return;}AR.n++;AR.t+=dt;if(AR.t<.5)return;const f=AR.n/AR.t;AR.n=AR.t=0;AR.lock-=.5;AR.up+=.5;
     if(AR.chk>0){if(--AR.chk===0&&f<AR.from*1.03&&f<54){AR.set(AR.l-1);AR.lock=20;return;}if(AR.chk>0)return;}
-    if(AR.up===10)AR.need=Math.max(12,AR.need/2);if(f<54){AR.good=0;if(++AR.bad>=2&&AR.lock<=0&&AR.can(AR.l+1)){if(AR.up<6)AR.need=Math.min(48,AR.need*2);const l=AR.l+1;AR.from=f;AR.set(l);AR.chk=3;}}
+    if(AR.up===10)AR.need=Math.max(12,AR.need/2);if(f<54){AR.good=0;if(++AR.bad>=2&&AR.lock<=0&&AR.can(AR.l+1)){if(AR.up<6){AR.need=Math.min(48,AR.need*2);AR.up=99;}const l=AR.l+1;AR.from=f;AR.set(l);AR.chk=3;}}
     else{AR.bad=0;if(f>=58&&AR.l){if(++AR.good>=AR.need){AR.set(AR.l-1);AR.up=0;}}else AR.good=0;}}};
 // ---------- settings
 const saveSet=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(_){}};
